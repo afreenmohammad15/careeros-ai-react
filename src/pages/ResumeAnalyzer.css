@@ -54,11 +54,21 @@ button:disabled {
   display: flex;
   width: 248px;
   height: 100vh;
+  overflow-y: auto;
   flex: 0 0 248px;
   flex-direction: column;
   padding: 25px 16px 19px;
   background: var(--resume-sidebar);
   color: white;
+}
+
+.resume-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.resume-sidebar::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .resume-brand {

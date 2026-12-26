@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Applications, { applicationsToCsv } from "./Applications";
 import { addExternalApplication, deleteApplication, getMyApplications, updateApplication } from "../services/api";
+import { LOCAL_APPLICATIONS_KEY } from "../services/localApplications";
 
 jest.mock("../services/api", () => ({
   addExternalApplication: jest.fn(),
@@ -24,6 +25,7 @@ const exampleApplication = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  window.localStorage.removeItem(LOCAL_APPLICATIONS_KEY);
   getMyApplications.mockResolvedValue([exampleApplication]);
 });
 
@@ -59,7 +61,7 @@ test("adds an application submitted outside CareerOS", async () => {
     sourceUrl: null
   });
   render(<Applications token="test-token" />);
-  fireEvent.click(screen.getByRole("button", { name: /add an application/i }));
+  fireEvent.click(screen.getAllByRole("button", { name: /add an application/i })[0]);
 
   fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Product Analyst" } });
   fireEvent.change(screen.getByLabelText("Company"), { target: { value: "Fieldwork" } });
@@ -70,6 +72,34 @@ test("adds an application submitted outside CareerOS", async () => {
     company: "Fieldwork"
   })));
   expect(await screen.findByText("Product Analyst")).toBeInTheDocument();
+});
+
+test("adds, updates, and removes applications in browser storage without an account", async () => {
+  render(<Applications />);
+  fireEvent.click(screen.getAllByRole("button", { name: /add an application/i })[0]);
+  fireEvent.change(screen.getByLabelText("Job title"), { target: { value: "Product Designer" } });
+  fireEvent.change(screen.getByLabelText("Company"), { target: { value: "Northstar Labs" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add to tracker" }));
+
+  expect(await screen.findByText("Product Designer")).toBeInTheDocument();
+  let stored = JSON.parse(window.localStorage.getItem(LOCAL_APPLICATIONS_KEY));
+  expect(stored).toHaveLength(1);
+  expect(stored[0]).toEqual(expect.objectContaining({
+    jobTitle: "Product Designer",
+    company: "Northstar Labs",
+    status: "APPLIED"
+  }));
+
+  fireEvent.change(screen.getByLabelText("Status"), { target: { value: "INTERVIEW" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => {
+    stored = JSON.parse(window.localStorage.getItem(LOCAL_APPLICATIONS_KEY));
+    expect(stored[0].status).toBe("INTERVIEW");
+  });
+
+  window.confirm = jest.fn(() => true);
+  fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+  await waitFor(() => expect(JSON.parse(window.localStorage.getItem(LOCAL_APPLICATIONS_KEY))).toEqual([]));
 });
 
 test("removes an application from the tracker", async () => {

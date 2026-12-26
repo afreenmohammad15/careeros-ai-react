@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { getMyApplications } from "./services/api";
 import { buildJobSearchLinks } from "./services/jobSearch";
+import { loadLocalApplications } from "./services/localApplications";
 
 const profileFields = [
   { key: "phone", label: "Phone", type: "tel", placeholder: "Add your phone number" },
@@ -24,6 +25,16 @@ function Dashboard({ profile, user, token, onSaveProfile }) {
   }, [profile]);
 
   useEffect(() => {
+    if (!token) {
+      try {
+        setApplications(loadLocalApplications());
+        setOverviewError("");
+      } catch (error) {
+        setOverviewError(error.message);
+      }
+      return;
+    }
+
     getMyApplications(token)
       .then(setApplications)
       .catch((error) => setOverviewError(error.message));
@@ -174,7 +185,7 @@ function Dashboard({ profile, user, token, onSaveProfile }) {
         <div>
           <span className="page-eyebrow">Your foundation</span>
           <h2>Career profile</h2>
-          <p>Keep your experience, direction, and career goals in one place. Your details are saved to your account.</p>
+          <p>Keep your experience, direction, and career goals in one place. Your profile is saved in this browser.</p>
           <div className="profile-editor-hint"><span>↗</span><p>Your target role is used to shape interview practice questions.</p></div>
         </div>
         <form className="profile-form" onSubmit={handleSubmit}>

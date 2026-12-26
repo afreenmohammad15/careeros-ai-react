@@ -1,23 +1,69 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Dashboard from "../Dashboard";
+import Interview from "../Interview";
+import Applications from "./Applications";
+import CareerStudio from "./CareerStudio";
+import Jobs from "./Jobs";
 import { analyzeResume as analyzeResumeRequest } from "../services/api";
 import { analyzeResumeLocally } from "../services/localResumeAnalysis";
 import "./ResumeAnalyzer.css";
 
 const RESUME_STORAGE_KEY = "careeros.resumeText";
 const VERSIONS_STORAGE_KEY = "careeros.resumeVersions";
+const PROFILE_STORAGE_KEY = "careeros.profile";
 const MAX_RESUME_LENGTH = 100000;
 const MAX_RESUME_FILE_SIZE = 10 * 1024 * 1024;
 
 const NAV_ITEMS = [
+  { id: "overview", label: "Overview", icon: "⌂" },
+  { id: "jobs", label: "Discover roles", icon: "⌕" },
+  { id: "applications", label: "Applications", icon: "✓" },
   { id: "review", label: "Resume review", icon: "◎" },
-  { id: "match", label: "Job description match", icon: "⌕" },
+  { id: "match", label: "Job description match", icon: "↔" },
   { id: "builder", label: "Resume builder", icon: "▤" },
+  { id: "career-studio", label: "Career Studio", icon: "✳" },
+  { id: "interview", label: "Interview practice", icon: "?" },
   { id: "versions", label: "Saved versions", icon: "◷" }
 ];
 
+const HASH_VIEWS = {
+  dashboard: "overview",
+  "career-profile": "overview",
+  jobs: "jobs",
+  applications: "applications",
+  resume: "review",
+  "resume-analysis": "review",
+  interview: "interview",
+  "career-studio": "career-studio"
+};
+const RESUME_VIEWS = new Set(["review", "match", "builder", "versions"]);
+const DEFAULT_PROFILE = {
+  fullName: "",
+  phone: "",
+  location: "India",
+  experienceLevel: "",
+  targetRole: "",
+  careerGoal: "",
+  bio: ""
+};
 const SECTION_LABELS = ["Professional summary", "Experience", "Education", "Skills", "Projects"];
 const SECTION_INSERTIONS = ["Professional Summary", "Experience", "Education", "Skills", "Projects"];
 const PAGE_COPY = {
+  overview: {
+    eyebrow: "CAREER OVERVIEW",
+    title: "Your next move, in one place.",
+    detail: "Keep your search focused and make the next step easy to see."
+  },
+  jobs: {
+    eyebrow: "DISCOVER ROLES",
+    title: "Find real openings.",
+    detail: "Search current opportunities from trusted job boards."
+  },
+  applications: {
+    eyebrow: "APPLICATION TRACKER",
+    title: "Stay on top of every follow-up.",
+    detail: "Keep application dates, status, and next steps together."
+  },
   review: {
     eyebrow: "RESUME REVIEW",
     title: "Make your experience easier to see.",
@@ -37,6 +83,16 @@ const PAGE_COPY = {
     eyebrow: "YOUR LIBRARY",
     title: "Keep useful versions close.",
     detail: "Save tailored drafts in this browser and switch between them whenever you need."
+  },
+  "career-studio": {
+    eyebrow: "CAREER STUDIO",
+    title: "Prepare for the role, not just the interview.",
+    detail: "Connect your resume to a role, draft a cover letter, and practise with evidence."
+  },
+  interview: {
+    eyebrow: "INTERVIEW PRACTICE",
+    title: "Build answers from your real experience.",
+    detail: "Practise questions tied to your resume, skills, and next role."
   }
 };
 
@@ -71,6 +127,23 @@ function readSavedVersions() {
   }
 }
 
+function readSavedProfile() {
+  try {
+    const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!stored) return { profile: DEFAULT_PROFILE, error: "" };
+    const parsed = JSON.parse(stored);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("The saved career profile is invalid.");
+    }
+    return { profile: { ...DEFAULT_PROFILE, ...parsed }, error: "" };
+  } catch (error) {
+    return {
+      profile: DEFAULT_PROFILE,
+      error: error.message || "The saved career profile could not be read."
+    };
+  }
+}
+
 function countWords(text) {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
 }
@@ -82,15 +155,20 @@ function formatSavedDate(value) {
     : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-function ResumeAnalyzer() {
+function ResumeAnalyzer({ startOnOverview = false }) {
   const [savedResume] = useState(readSavedResume);
   const [savedVersionState] = useState(readSavedVersions);
+  const [profileState, setProfileState] = useState(readSavedProfile);
+  const [profile, setProfile] = useState(profileState.profile);
   const [resumeText, setResumeText] = useState(savedResume.text);
   const [versions, setVersions] = useState(savedVersionState.versions);
   const [versionName, setVersionName] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [template, setTemplate] = useState("modern");
-  const [activeView, setActiveView] = useState("review");
+  const [activeView, setActiveView] = useState(() => {
+    const hashView = HASH_VIEWS[window.location.hash.slice(1)];
+    return hashView || (startOnOverview ? "overview" : "review");
+  });
   const [analysis, setAnalysis] = useState(null);
   const [analysisSource, setAnalysisSource] = useState(null);
   const [fileName, setFileName] = useState("");
@@ -98,9 +176,33 @@ function ResumeAnalyzer() {
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [storageError, setStorageError] = useState(savedResume.error || savedVersionState.error);
+  const [storageError, setStorageError] = useState(savedResume.error || savedVersionState.error || profileState.error);
   const wordCount = countWords(resumeText);
   const activePage = PAGE_COPY[activeView];
+  const user = {
+    name: profile.fullName || "there",
+    email: profile.fullName ? "Saved in this browser" : "Private workspace"
+  };
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const nextView = HASH_VIEWS[window.location.hash.slice(1)];
+      if (nextView) setActiveView(nextView);
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  function saveProfile(nextProfile) {
+    try {
+      window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(nextProfile));
+      setProfile(nextProfile);
+      setProfileState({ profile: nextProfile, error: "" });
+      setStorageError("");
+    } catch {
+      throw new Error("Your profile could not be saved. Check this browser's storage settings and try again.");
+    }
+  }
 
   function updateResumeText(text) {
     setResumeText(text);
@@ -266,13 +368,13 @@ function ResumeAnalyzer() {
   return (
     <div className="resume-app">
       <aside className="resume-sidebar">
-        <a className="resume-brand" href="#resume-top" aria-label="CareerOS Resume Studio home">
+        <a className="resume-brand" href="#dashboard" aria-label="CareerOS career workspace home">
           <span className="resume-brand-mark" aria-hidden="true">C</span>
-          <span className="resume-brand-copy"><strong>CareerOS</strong><small>RESUME STUDIO</small></span>
+          <span className="resume-brand-copy"><strong>CareerOS</strong><small>CAREER WORKSPACE</small></span>
         </a>
 
         <p className="resume-sidebar-label">WORKSPACE</p>
-        <nav className="resume-nav" aria-label="Resume tools">
+        <nav className="resume-nav" aria-label="CareerOS navigation">
           {NAV_ITEMS.map((item) => (
             <button
               type="button"
@@ -304,7 +406,7 @@ function ResumeAnalyzer() {
 
       <div className="resume-app-main" id="resume-top">
         <header className="resume-toolbar">
-          <div className="resume-breadcrumb"><span>Resume Studio</span><i>/</i><strong>{activePage.eyebrow}</strong></div>
+          <div className="resume-breadcrumb"><span>CareerOS</span><i>/</i><strong>{activePage.eyebrow}</strong></div>
           <div className="resume-toolbar-actions">
             <span className="resume-draft-status"><i /> Draft in this browser</span>
             <button className="resume-toolbar-save" type="button" onClick={saveDraft} disabled={!resumeText.trim()}>
@@ -314,21 +416,37 @@ function ResumeAnalyzer() {
         </header>
 
         <main className="resume-main">
-          <section className="resume-page-heading">
-            <div>
-              <p className="resume-page-eyebrow">{activePage.eyebrow}</p>
-              <h1>{activePage.title}</h1>
-              <p className="resume-page-detail">{activePage.detail}</p>
-            </div>
-            <div className="resume-heading-stat">
-              <span>YOUR CURRENT DRAFT</span>
-              <strong>{wordCount.toLocaleString()} <small>words</small></strong>
-            </div>
-          </section>
+          {RESUME_VIEWS.has(activeView) && (
+            <section className="resume-page-heading">
+              <div>
+                <p className="resume-page-eyebrow">{activePage.eyebrow}</p>
+                <h1>{activePage.title}</h1>
+                <p className="resume-page-detail">{activePage.detail}</p>
+              </div>
+              <div className="resume-heading-stat">
+                <span>YOUR CURRENT DRAFT</span>
+                <strong>{wordCount.toLocaleString()} <small>words</small></strong>
+              </div>
+            </section>
+          )}
 
           {storageError && <p className="resume-message resume-message-error" role="alert">{storageError}</p>}
           {error && <p className="resume-message resume-message-error resume-global-message" role="alert">{error}</p>}
           {notice && <p className="resume-message resume-message-success resume-global-message" role="status">{notice}</p>}
+
+          {activeView === "overview" && (
+            <Dashboard
+              profile={profile}
+              user={user}
+              token={null}
+              onSaveProfile={saveProfile}
+            />
+          )}
+
+          {activeView === "jobs" && <Jobs profile={profile} />}
+          {activeView === "applications" && <Applications />}
+          {activeView === "career-studio" && <CareerStudio profile={profile} />}
+          {activeView === "interview" && <Interview profile={profile} />}
 
           {activeView === "review" && (
             <ResumeReviewView
@@ -389,8 +507,8 @@ function ResumeAnalyzer() {
           )}
 
           <footer className="resume-footer">
-            <span>CareerOS Resume Studio</span>
-            <span>Your resume text is sent to your configured backend only when you run an analysis.</span>
+            <span>CareerOS Career Workspace</span>
+            <span>Your profile, drafts, applications, and practice notes stay in this browser.</span>
           </footer>
         </main>
       </div>

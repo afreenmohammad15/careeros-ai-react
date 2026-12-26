@@ -5,6 +5,7 @@ import {
   getMyApplications,
   updateApplication
 } from "../services/api";
+import { loadLocalApplications, saveLocalApplications } from "../services/localApplications";
 
 const STATUS_OPTIONS = [
   ["APPLIED", "Applied"],
@@ -81,6 +82,17 @@ function Applications({ token }) {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
+    if (!token) {
+      try {
+        setApplications(loadLocalApplications());
+      } catch (requestError) {
+        setError(requestError.message);
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     getMyApplications(token)
       .then(setApplications)
       .catch((requestError) => setError(requestError.message))
@@ -137,10 +149,16 @@ function Applications({ token }) {
     setError("");
     setNotice("");
     try {
-      const updated = await updateApplication(token, application.id, {
+      const changes = {
         ...draft,
         followUpDate: draft.followUpDate || null
-      });
+      };
+      const updated = token
+        ? await updateApplication(token, application.id, changes)
+        : { ...application, ...changes, updatedAt: new Date().toISOString() };
+      if (!token) {
+        saveLocalApplications(applications.map((item) => item.id === updated.id ? updated : item));
+      }
       setApplications((current) => current.map((item) => item.id === updated.id ? updated : item));
       setDrafts((current) => {
         const next = { ...current };
@@ -161,11 +179,21 @@ function Applications({ token }) {
     setError("");
     setNotice("");
     try {
-      const added = await addExternalApplication(token, {
+      const applicationData = {
         ...newApplication,
         sourceUrl: newApplication.sourceUrl || null,
         notes: newApplication.notes || null
-      });
+      };
+      const added = token
+        ? await addExternalApplication(token, applicationData)
+        : {
+          ...applicationData,
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          jobId: null,
+          followUpDate: null,
+          updatedAt: new Date().toISOString()
+        };
+      if (!token) saveLocalApplications([added, ...applications]);
       setApplications((current) => [added, ...current]);
       setNewApplication({
         jobTitle: "",
@@ -190,7 +218,12 @@ function Applications({ token }) {
     setError("");
     setNotice("");
     try {
-      await deleteApplication(token, application.id);
+      const remaining = applications.filter((item) => item.id !== application.id);
+      if (token) {
+        await deleteApplication(token, application.id);
+      } else {
+        saveLocalApplications(remaining);
+      }
       setApplications((current) => current.filter((item) => item.id !== application.id));
       setDrafts((current) => {
         const next = { ...current };
@@ -240,7 +273,7 @@ function Applications({ token }) {
       <aside className="tracker-purpose">
         <div>
           <strong>What is the tracker for?</strong>
-          <p>Apply on the employer or job-board website first, then log the role here. Keep the company, application date, status, link, notes, and follow-up in one private list so you can see what needs attention.</p>
+          <p>Apply on the employer or job-board website first, then log the role here. Keep the company, application date, status, link, notes, and follow-up in one private list so you can see what needs attention. {!token && "Your tracker is saved in this browser; no account is needed."}</p>
         </div>
         <a className="quiet-link" href="#jobs">Find openings in India ↗</a>
       </aside>
