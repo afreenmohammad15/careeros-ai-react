@@ -13,7 +13,9 @@ async function request(path, { token, ...options } = {}) {
     });
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error(`Could not connect to CareerOS backend at ${API_BASE_URL}. Start the backend and try again.`);
+      const unavailableError = new Error(`Could not connect to CareerOS backend at ${API_BASE_URL}. Start the backend and try again.`);
+      unavailableError.name = "BackendUnavailableError";
+      throw unavailableError;
     }
     throw error;
   }

@@ -7,7 +7,7 @@ This React frontend provides a focused resume workspace:
 - Edit and preview a resume in Modern, Classic, or Compact layouts; print or save it as PDF.
 - Save, load, and delete named resume versions in this browser.
 
-The keyword comparison is not an ATS score or a hiring prediction. Resume and job-description text is sent to the configured backend only when you run a review or comparison. The analysis endpoint does not store it. Drafts and versions are kept in browser local storage.
+The keyword comparison is not an ATS score or a hiring prediction. Resume and job-description text is sent to the configured backend only when you run a review or comparison. If the backend is unreachable, the browser shows a clearly labeled, rules-based local review instead. The analysis endpoint does not store submitted text. Drafts and versions are kept in browser local storage.
 
 ## Run
 

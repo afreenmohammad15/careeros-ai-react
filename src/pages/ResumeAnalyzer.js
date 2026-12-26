@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { analyzeResume as analyzeResumeRequest } from "../services/api";
+import { analyzeResumeLocally } from "../services/localResumeAnalysis";
 import "./ResumeAnalyzer.css";
 
 const RESUME_STORAGE_KEY = "careeros.resumeText";
@@ -91,6 +92,7 @@ function ResumeAnalyzer() {
   const [template, setTemplate] = useState("modern");
   const [activeView, setActiveView] = useState("review");
   const [analysis, setAnalysis] = useState(null);
+  const [analysisSource, setAnalysisSource] = useState(null);
   const [fileName, setFileName] = useState("");
   const [readingFile, setReadingFile] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -103,6 +105,7 @@ function ResumeAnalyzer() {
   function updateResumeText(text) {
     setResumeText(text);
     setAnalysis(null);
+    setAnalysisSource(null);
     setError("");
     setNotice("");
     setFileName("");
@@ -153,12 +156,20 @@ function ResumeAnalyzer() {
     setError("");
     setNotice("");
     setAnalysis(null);
+    setAnalysisSource(null);
     setAnalyzing(true);
     try {
       const result = await analyzeResumeRequest(resumeText, description);
       setAnalysis(result);
+      setAnalysisSource("backend");
     } catch (analysisError) {
-      setError(analysisError.message);
+      if (analysisError.name === "BackendUnavailableError") {
+        setAnalysis(analyzeResumeLocally(resumeText, description));
+        setAnalysisSource("local");
+        setNotice("The backend did not respond. Showing a local, rules-based review instead.");
+      } else {
+        setError(analysisError.message);
+      }
     } finally {
       setAnalyzing(false);
     }
@@ -328,6 +339,7 @@ function ResumeAnalyzer() {
               readingFile={readingFile}
               analyzing={analyzing}
               analysis={analysis}
+              analysisSource={analysisSource}
               onAnalyze={() => runAnalysis()}
               onSave={saveDraft}
               onClear={clearDraft}
@@ -341,9 +353,11 @@ function ResumeAnalyzer() {
               onJobDescriptionChange={(value) => {
                 setJobDescription(value);
                 setAnalysis(null);
+                setAnalysisSource(null);
                 setError("");
               }}
               analysis={analysis}
+              analysisSource={analysisSource}
               analyzing={analyzing}
               onMatch={() => runAnalysis(jobDescription)}
               onGoToResume={() => setActiveView("review")}
@@ -386,7 +400,7 @@ function ResumeAnalyzer() {
 
 function ResumeReviewView({
   resumeText, onResumeTextChange, onFileChange, fileName, readingFile,
-  analyzing, analysis, onAnalyze, onSave, onClear
+  analyzing, analysis, analysisSource, onAnalyze, onSave, onClear
 }) {
   return (
     <div className="resume-review-layout">
@@ -431,12 +445,12 @@ function ResumeReviewView({
         <p className="resume-helper-note"><i /> Resume text is sent to your backend only when you run a review.</p>
       </section>
 
-      <ResumeReviewResults analysis={analysis} analyzing={analyzing} />
+      <ResumeReviewResults analysis={analysis} analysisSource={analysisSource} analyzing={analyzing} />
     </div>
   );
 }
 
-function ResumeReviewResults({ analysis, analyzing }) {
+function ResumeReviewResults({ analysis, analysisSource, analyzing }) {
   return (
     <section className="resume-card resume-results-card" aria-labelledby="resume-review-title" aria-live="polite">
       <div className="resume-card-heading">
@@ -448,7 +462,7 @@ function ResumeReviewResults({ analysis, analyzing }) {
         <div className="resume-results-empty"><span className="resume-loader" /><h3>Reading your resume</h3><p>Checking structure and text signals…</p></div>
       ) : analysis ? (
         <div className="resume-results-content">
-          <div className="resume-review-status"><i /> REVIEW COMPLETE <span>Text-based guidance</span></div>
+          <div className="resume-review-status"><i /> REVIEW COMPLETE <span>{analysisSource === "local" ? "Local text guidance" : "Text-based guidance"}</span></div>
           <div className="resume-metric-grid">
             <Metric label="Sections found" value={`${analysis.sections.length}/${SECTION_LABELS.length}`} />
             <Metric label="Number-based details" value={analysis.quantifiedStatements} />
@@ -497,7 +511,7 @@ function Metric({ label, value }) {
 }
 
 function ResumeMatchView({
-  resumeText, jobDescription, onJobDescriptionChange, analysis, analyzing, onMatch, onGoToResume
+  resumeText, jobDescription, onJobDescriptionChange, analysis, analysisSource, analyzing, onMatch, onGoToResume
 }) {
   const match = analysis?.jobMatch;
   return (
@@ -534,7 +548,7 @@ function ResumeMatchView({
           <div className="resume-results-empty"><span className="resume-loader" /><h3>Comparing the text</h3><p>Looking for shared terms…</p></div>
         ) : match ? (
           <div className="resume-match-report">
-            <span className="resume-card-kicker">KEYWORD OVERLAP</span>
+            <span className="resume-card-kicker">{analysisSource === "local" ? "LOCAL KEYWORD OVERLAP" : "KEYWORD OVERLAP"}</span>
             <div className="resume-overlap-header"><strong>{match.overlapPercent}<small>%</small></strong><span>of {match.keywordCount} terms found in both texts</span></div>
             <div className="resume-overlap-track"><span style={{ width: `${match.overlapPercent}%` }} /></div>
             <p className="resume-match-caveat">A simple term comparison—not an ATS score or prediction of your chances.</p>

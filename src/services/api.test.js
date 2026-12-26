@@ -42,7 +42,10 @@ test("reports backend validation failures to the user", async () => {
 test("reports when the backend cannot be reached", async () => {
   global.fetch = jest.fn().mockRejectedValue(new TypeError("Failed to fetch"));
 
-  await expect(analyzeResume("Resume text")).rejects.toThrow(/Could not connect to CareerOS backend/);
+  await expect(analyzeResume("Resume text")).rejects.toMatchObject({
+    name: "BackendUnavailableError",
+    message: expect.stringMatching(/Could not connect to CareerOS backend/)
+  });
 });
 
 test("includes a job description only when matching is requested", async () => {

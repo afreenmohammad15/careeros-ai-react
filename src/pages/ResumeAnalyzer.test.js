@@ -50,13 +50,27 @@ test("sends pasted resume text to the backend and renders its review", async () 
   expect(screen.getByText(/not an ATS score or hiring prediction/i)).toBeInTheDocument();
 });
 
-test("shows a clear error when the backend cannot analyze the resume", async () => {
-  analyzeResume.mockRejectedValueOnce(new Error("Could not connect to CareerOS backend."));
+test("shows a local review when the backend is unavailable", async () => {
+  const unavailableError = new Error("Could not connect to CareerOS backend.");
+  unavailableError.name = "BackendUnavailableError";
+  analyzeResume.mockRejectedValueOnce(unavailableError);
   render(<ResumeAnalyzer />);
   fireEvent.change(screen.getByLabelText("Or paste your resume text"), { target: { value: resumeWithEvidence } });
   fireEvent.click(screen.getByRole("button", { name: /review resume/i }));
 
-  expect(await screen.findByRole("alert")).toHaveTextContent("Could not connect to CareerOS backend.");
+  expect(await screen.findByText("REVIEW COMPLETE")).toBeInTheDocument();
+  expect(screen.getByText("Local text guidance")).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent(/backend did not respond/i);
+});
+
+test("shows backend validation errors instead of silently using local analysis", async () => {
+  analyzeResume.mockRejectedValueOnce(new Error("Resume text is too short."));
+  render(<ResumeAnalyzer />);
+  fireEvent.change(screen.getByLabelText("Or paste your resume text"), { target: { value: resumeWithEvidence } });
+  fireEvent.click(screen.getByRole("button", { name: /review resume/i }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Resume text is too short.");
+  expect(screen.queryByText("REVIEW COMPLETE")).not.toBeInTheDocument();
 });
 
 test("saves the resume draft in browser storage", () => {
