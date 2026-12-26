@@ -109,6 +109,8 @@ test("updates the builder preview and prints the selected layout", () => {
   fireEvent.change(screen.getByLabelText("Resume content"), { target: { value: "Avery Example\nExperience\nBuilt a helpful tool." } });
 
   expect(screen.getByLabelText("Resume print preview")).toHaveTextContent("Avery Example");
+  fireEvent.click(screen.getByRole("button", { name: "Startup" }));
+  expect(screen.getByLabelText("Resume print preview")).toHaveClass("template-startup");
   fireEvent.click(screen.getByRole("button", { name: "Classic" }));
   expect(screen.getByRole("button", { name: "Classic" })).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(screen.getByRole("button", { name: /print \/ save pdf/i }));

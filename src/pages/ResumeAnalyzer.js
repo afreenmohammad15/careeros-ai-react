@@ -611,7 +611,7 @@ function ResumeBuilderView({ resumeText, onResumeTextChange, template, onTemplat
           <button className="resume-button resume-button-primary" type="button" onClick={onPrint} disabled={!resumeText.trim()}>Print / Save PDF</button>
         </div>
         <div className="resume-template-picker" role="group" aria-label="Resume layout">
-          {[["modern", "Modern"], ["classic", "Classic"], ["compact", "Compact"]].map(([id, label]) => (
+          {[["modern", "Modern"], ["startup", "Startup"], ["classic", "Classic"], ["compact", "Compact"]].map(([id, label]) => (
             <button type="button" key={id} className={template === id ? "selected" : ""} aria-pressed={template === id} onClick={() => onTemplateChange(id)}>{label}</button>
           ))}
         </div>

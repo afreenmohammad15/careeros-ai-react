@@ -1,13 +1,13 @@
 :root {
-  --resume-ink: #19243a;
-  --resume-muted: #778198;
-  --resume-page: #f4f6fa;
-  --resume-line: #e7eaf1;
-  --resume-blue: #5269d7;
-  --resume-blue-dark: #354bb5;
-  --resume-orange: #f58a60;
-  --resume-sidebar: #1d2941;
-  --resume-sidebar-muted: #aab4c7;
+  --resume-ink: #1b3528;
+  --resume-muted: #6f8274;
+  --resume-page: #f3f8f3;
+  --resume-line: #dfe9df;
+  --resume-blue: #4b8c60;
+  --resume-blue-dark: #356e4a;
+  --resume-orange: #bfe3c6;
+  --resume-sidebar: #183a2e;
+  --resume-sidebar-muted: #b9d0c1;
   --resume-white: #ffffff;
 }
 
@@ -78,7 +78,7 @@ button:disabled {
   place-items: center;
   border-radius: 11px;
   background: var(--resume-orange);
-  color: #342c36;
+  color: #244432;
   font-size: 1.12rem;
   font-weight: 800;
 }
@@ -137,7 +137,7 @@ button:disabled {
 
 .resume-nav-item.active {
   border-color: rgba(255, 255, 255, 0.08);
-  background: #2e3c59;
+  background: #285141;
   color: white;
   box-shadow: inset 3px 0 var(--resume-orange);
 }
@@ -148,12 +148,12 @@ button:disabled {
   height: 22px;
   flex: 0 0 22px;
   place-items: center;
-  color: #c1cbe0;
+  color: #c5ddcb;
   font-size: 1rem;
 }
 
 .resume-nav-item.active .resume-nav-icon {
-  color: #ffc0a4;
+  color: #c8e8cf;
 }
 
 .resume-nav-item > small {
@@ -184,7 +184,7 @@ button:disabled {
 }
 
 .resume-sidebar-tip > span {
-  color: #ffc0a4;
+  color: #c8e8cf;
   font-size: 1rem;
 }
 
@@ -289,8 +289,8 @@ button:disabled {
 }
 
 .resume-toolbar-save:not(:disabled):hover {
-  border-color: #aab6de;
-  background: #f7f8ff;
+  border-color: #b4d2ba;
+  background: #f1f8f1;
 }
 
 .resume-main {
@@ -318,7 +318,7 @@ button:disabled {
 
 .resume-page-heading h1 {
   margin: 9px 0 0;
-  color: #1c2941;
+  color: #1b3528;
   font-size: clamp(1.55rem, 2.5vw, 2.18rem);
   font-weight: 750;
   letter-spacing: -0.06em;
@@ -394,10 +394,10 @@ button:disabled {
 
 .resume-card {
   min-width: 0;
-  border: 1px solid #e5e9f0;
-  border-radius: 12px;
+  border: 1px solid #e0eae0;
+  border-radius: 16px;
   background: var(--resume-white);
-  box-shadow: 0 5px 17px rgba(28, 42, 70, 0.035);
+  box-shadow: 0 10px 28px rgba(35, 74, 48, 0.055);
 }
 
 .resume-input-card,
@@ -421,7 +421,7 @@ button:disabled {
 
 .resume-card-heading h2 {
   margin: 6px 0 0;
-  color: #23304a;
+  color: #254333;
   font-size: 1rem;
   font-weight: 750;
   letter-spacing: -0.035em;
@@ -434,13 +434,13 @@ button:disabled {
   flex: 0 0 34px;
   place-items: center;
   border-radius: 9px;
-  background: #fff0e9;
-  color: #d77753;
+  background: #edf7ee;
+  color: #4b8c60;
   font-size: 1rem;
 }
 
 .resume-card-icon-blue {
-  background: #edf0ff;
+  background: #eaf4ea;
   color: var(--resume-blue);
 }
 
@@ -449,17 +449,17 @@ button:disabled {
   min-height: 65px;
   align-items: center;
   gap: 11px;
-  border: 1px dashed #bec8dc;
+  border: 1px dashed #b8d1bc;
   border-radius: 9px;
   padding: 10px 11px;
-  background: #fafbfe;
+  background: #f8fbf7;
   cursor: pointer;
   transition: border-color 150ms ease, background 150ms ease;
 }
 
 .resume-file-drop:hover {
-  border-color: #7284d4;
-  background: #f6f7ff;
+  border-color: #6d9c75;
+  background: #f0f7ef;
 }
 
 .resume-file-drop input {
@@ -473,7 +473,7 @@ button:disabled {
 }
 
 .resume-file-drop:focus-within {
-  outline: 3px solid rgba(82, 105, 215, 0.19);
+  outline: 3px solid rgba(75, 140, 96, 0.2);
   outline-offset: 2px;
 }
 
@@ -484,7 +484,7 @@ button:disabled {
   flex: 0 0 34px;
   place-items: center;
   border-radius: 8px;
-  background: #edf0ff;
+  background: #eaf4ea;
   color: var(--resume-blue);
   font-size: 1.05rem;
   font-weight: 700;
@@ -552,8 +552,8 @@ button:disabled {
 .resume-textarea:focus,
 .resume-text-input:focus,
 .resume-builder-section-adder select:focus {
-  border-color: #8291dc;
-  box-shadow: 0 0 0 3px rgba(82, 105, 215, 0.1);
+  border-color: #75a77c;
+  box-shadow: 0 0 0 3px rgba(75, 140, 96, 0.12);
 }
 
 .resume-textarea:disabled {
@@ -583,7 +583,7 @@ button:disabled {
   justify-content: center;
   gap: 10px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 9px;
   padding: 0 12px;
   font-size: 0.66rem;
   font-weight: 700;
@@ -607,8 +607,8 @@ button:disabled {
 }
 
 .resume-button-secondary:not(:disabled):hover {
-  border-color: #c5cde0;
-  background: #f8f9fc;
+  border-color: #bfd5c2;
+  background: #f4f9f3;
 }
 
 .resume-text-button {
@@ -646,7 +646,7 @@ button:disabled {
   display: flex;
   min-height: 490px;
   flex-direction: column;
-  background: #fcfcfe;
+  background: #fbfdf9;
 }
 
 .resume-results-empty {
@@ -666,16 +666,16 @@ button:disabled {
   height: 56px;
   place-items: center;
   margin-bottom: 16px;
-  border: 1px solid #f2ddd4;
+  border: 1px solid #dbeadb;
   border-radius: 16px;
-  background: #fff3ed;
-  color: #dd8969;
+  background: #edf6eb;
+  color: #528a61;
   font-size: 1.3rem;
 }
 
 .resume-empty-icon-blue {
-  border-color: #e1e5fa;
-  background: #eff1ff;
+  border-color: #d9e9d9;
+  background: #edf6eb;
   color: var(--resume-blue);
 }
 
@@ -837,8 +837,8 @@ button:disabled {
 }
 
 .resume-section-chip.found {
-  border-color: #dcefe4;
-  background: #f4faf6;
+  border-color: #d4e8d5;
+  background: #f0f7ed;
   color: #47765e;
 }
 
@@ -856,7 +856,7 @@ button:disabled {
 }
 
 .resume-evidence-list li {
-  border-left: 2px solid #f2a17d;
+  border-left: 2px solid #7fb389;
   padding: 2px 0 2px 9px;
   color: #68748a;
   font-size: 0.59rem;
@@ -977,14 +977,14 @@ button:disabled {
   height: 8px;
   overflow: hidden;
   border-radius: 8px;
-  background: #e9ecf4;
+  background: #e6eee4;
 }
 
 .resume-overlap-track span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #5269d7, #91a1f0);
+  background: linear-gradient(90deg, #4b8c60, #91bf91);
 }
 
 .resume-match-caveat {
@@ -1038,11 +1038,11 @@ button:disabled {
 .resume-match-advice {
   border-radius: 8px;
   padding: 12px;
-  background: #f2f4ff;
+  background: #eef6ec;
 }
 
 .resume-match-advice strong {
-  color: #4559b1;
+  color: #39754c;
   font-size: 0.65rem;
 }
 
@@ -1089,7 +1089,7 @@ button:disabled {
 }
 
 .resume-builder-preview {
-  background: #f9fafe;
+  background: #f7faf5;
 }
 
 .resume-builder-preview .resume-card-heading {
@@ -1114,7 +1114,7 @@ button:disabled {
 }
 
 .resume-template-picker button.selected {
-  border-color: #dce2f7;
+  border-color: #d3e5d3;
   background: white;
   color: var(--resume-blue);
   box-shadow: 0 1px 3px rgba(36, 50, 94, 0.06);
@@ -1123,8 +1123,8 @@ button:disabled {
 .resume-preview-scroll {
   max-height: 610px;
   overflow: auto;
-  border: 1px solid #e2e6ee;
-  background: #eceff5;
+  border: 1px solid #dce8dc;
+  background: #eaf2e8;
   padding: 20px;
 }
 
@@ -1149,7 +1149,7 @@ button:disabled {
 }
 
 .resume-document.template-classic {
-  border-top: 6px solid #273b62;
+  border-top: 6px solid #315542;
   font-family: Georgia, serif;
 }
 
@@ -1160,6 +1160,12 @@ button:disabled {
 
 .resume-document.template-compact {
   padding: 28px 30px;
+}
+
+.resume-document.template-startup {
+  border-top: 6px solid #4b8c60;
+  padding-top: 32px;
+  font-family: "Segoe UI", Arial, sans-serif;
 }
 
 .resume-document.template-compact pre {
@@ -1235,7 +1241,7 @@ button:disabled {
   place-items: center;
   vertical-align: middle;
   border-radius: 11px;
-  background: #eef0ff;
+  background: #eaf4e8;
   color: var(--resume-blue);
   font-size: 0.58rem;
   letter-spacing: 0;
@@ -1261,8 +1267,8 @@ button:disabled {
   flex: 0 0 35px;
   place-items: center;
   border-radius: 8px;
-  background: #fff1e9;
-  color: #d57c58;
+  background: #edf6eb;
+  color: #4b8c60;
   font-size: 0.92rem;
 }
 
