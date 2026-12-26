@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import Applications, { applicationsToCsv } from "./Applications";
-import { addExternalApplication, getMyApplications, updateApplication } from "../services/api";
+import { addExternalApplication, deleteApplication, getMyApplications, updateApplication } from "../services/api";
 
 jest.mock("../services/api", () => ({
   addExternalApplication: jest.fn(),
+  deleteApplication: jest.fn(),
   getMyApplications: jest.fn(),
   updateApplication: jest.fn()
 }));
@@ -69,6 +70,17 @@ test("adds an application submitted outside CareerOS", async () => {
     company: "Fieldwork"
   })));
   expect(await screen.findByText("Product Analyst")).toBeInTheDocument();
+});
+
+test("removes an application from the tracker", async () => {
+  deleteApplication.mockResolvedValue(null);
+  window.confirm = jest.fn(() => true);
+  render(<Applications token="test-token" />);
+
+  fireEvent.click(await screen.findByRole("button", { name: "Remove" }));
+
+  await waitFor(() => expect(deleteApplication).toHaveBeenCalledWith("test-token", 18));
+  expect(await screen.findByText(/start keeping track/i)).toBeInTheDocument();
 });
 
 test("exports CSV fields safely, including quotes and spreadsheet formulas", () => {

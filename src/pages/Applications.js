@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   addExternalApplication,
+  deleteApplication,
   getMyApplications,
   updateApplication
 } from "../services/api";
@@ -74,6 +75,7 @@ function Applications({ token }) {
   });
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -179,6 +181,27 @@ function Applications({ token }) {
       setError(requestError.message);
     } finally {
       setAdding(false);
+    }
+  }
+
+  async function handleDeleteApplication(application) {
+    if (!window.confirm(`Remove ${application.jobTitle} at ${application.company} from your tracker?`)) return;
+    setDeletingId(application.id);
+    setError("");
+    setNotice("");
+    try {
+      await deleteApplication(token, application.id);
+      setApplications((current) => current.filter((item) => item.id !== application.id));
+      setDrafts((current) => {
+        const next = { ...current };
+        delete next[application.id];
+        return next;
+      });
+      setNotice(`Removed ${application.jobTitle} at ${application.company}.`);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -359,6 +382,14 @@ function Applications({ token }) {
                       <span>Applied {formatDate(application.appliedAt)} · Updated {formatDate(application.updatedAt || application.appliedAt)}</span>
                       <button className="secondary-button" type="submit" disabled={savingId === application.id}>
                         {savingId === application.id ? "Saving…" : "Save changes"}
+                      </button>
+                      <button
+                        className="tracker-delete-button"
+                        type="button"
+                        onClick={() => handleDeleteApplication(application)}
+                        disabled={deletingId === application.id}
+                      >
+                        {deletingId === application.id ? "Removing…" : "Remove"}
                       </button>
                     </div>
                   </form>

@@ -4402,6 +4402,22 @@ textarea {
   font-size: 0.68rem;
 }
 
+.tracker-delete-button {
+  min-height: 32px;
+  border: 1px solid #e2c9c5;
+  border-radius: 4px;
+  padding: 0 11px;
+  background: #fffafa;
+  color: #9a4b43;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tracker-delete-button:hover {
+  background: #fff1ef;
+}
+
 .tracker-empty {
   min-height: 250px;
 }

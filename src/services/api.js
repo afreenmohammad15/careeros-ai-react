@@ -1,14 +1,22 @@
 const API_BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:8080";
 
 async function request(path, { token, ...options } = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers: {
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers
+      }
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error(`Could not connect to CareerOS backend at ${API_BASE_URL}. Start the backend and try again.`);
     }
-  });
+    throw error;
+  }
 
   const responseText = await response.text();
   let body = null;
@@ -30,6 +38,15 @@ async function request(path, { token, ...options } = {}) {
   }
 
   return body;
+}
+
+export function analyzeResume(resumeText, jobDescription = "") {
+  const payload = { resumeText };
+  if (jobDescription.trim()) payload.jobDescription = jobDescription;
+  return request("/api/resume/analyze", {
+    method: "POST",
+    body: JSON.stringify(payload)
+  });
 }
 
 export function login(credentials) {
@@ -83,5 +100,12 @@ export function updateApplication(token, applicationId, application) {
     method: "PUT",
     token,
     body: JSON.stringify(application)
+  });
+}
+
+export function deleteApplication(token, applicationId) {
+  return request(`/api/applications/${applicationId}`, {
+    method: "DELETE",
+    token
   });
 }

@@ -1,23 +1,27 @@
-# CareerOS frontend
+# CareerOS Resume Studio
 
-The React client is a candidate-focused workspace for job applications, resume notes, interview practice, and role-specific preparation. See the [repository README](../README.md) for features and setup instructions.
+This React frontend provides a focused resume workspace:
 
-PDF, Word, and text resumes are read in the browser. Interview practice creates at least 100 prompts that quote resume experience, with additional questions for detected skills and the target role. Search, category filters, unanswered-only filtering, ten-question pages, and saved answer notes help manage the question bank. A 10-question mock interview saves its progress and confidence ratings locally; answered notes can be downloaded as a preparation document. Resume text, interview answers, resume-to-role keyword comparisons, and editable cover letters are handled locally; no external service receives the resume.
+- Review structure and writing signals.
+- Compare resume text with a job description using simple keyword overlap.
+- Edit and preview a resume in Modern, Classic, or Compact layouts; print or save it as PDF.
+- Save, load, and delete named resume versions in this browser.
 
-The account-backed tracker records applications submitted on other job sites, including application date, stage, notes, source link, and follow-up date. Export all applications or the current filtered view to CSV.
+The keyword comparison is not an ATS score or a hiring prediction. Resume and job-description text is sent to the configured backend only when you run a review or comparison. The analysis endpoint does not store it. Drafts and versions are kept in browser local storage.
 
-The job-search page opens current India/city-specific searches on LinkedIn, Naukri, Indeed India, Foundit, and Wellfound. CareerOS does not copy stale listings or submit applications; use the tracker to record roles after applying on the employer or job-board website.
+## Run
 
-## Run the frontend
+Start the backend from the `backend` folder with `mvn spring-boot:run`, then start this frontend:
 
 ```powershell
 npm install
 npm start
 ```
 
-The frontend uses `http://localhost:8080` as its backend API by default. Set `REACT_APP_API_URL` before starting the development server if the API is hosted elsewhere.
+By default, the API is `http://localhost:8080`. Set `REACT_APP_API_URL` before starting the frontend to use another API.
+For stable JWTs across backend restarts, set `JWT_SECRET` in the backend environment. Without it, a new random signing key is generated each time the backend starts.
 
-## Validate changes
+## Validate
 
 ```powershell
 npm test -- --watchAll=false
